@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+    <meta charset="UTF-8">
+    <title>KI-Impact • Quellen-Edition</title>
+    <style>
+        :root {
+            --bg: #f5f5f7;
+            --card-bg: #ffffff;
+            --border: rgba(0, 0, 0, 0.08);
+            --text-main: #1d1d1f;
+            --text-dim: #86868b;
+            --apple-blue: #0071e3;
+            --apple-red: #ff3b30;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            text-align: center;
+        }
+
+        /* Hero Bereich */
+        .energy-hero {
+            margin-bottom: 40px;
+        }
+
+        .energy-value {
+            font-size: clamp(40px, 10vw, 88px);
+            font-weight: 700;
+            letter-spacing: -3px;
+            margin: 0;
+        }
+
+        .energy-unit-box {
+            margin-top: -10px;
+        }
+
+        .energy-abbr {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--apple-blue);
+        }
+
+        .energy-full {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Panel & Slider */
+        .panel {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        .region-selector {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .region-chip {
+            padding: 8px 16px;
+            background: #f2f2f7;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .region-chip.active {
+            background: var(--text-main);
+            color: white;
+        }
+
+        input[type=range] {
+            width: 100%;
+            max-width: 600px;
+            accent-color: var(--apple-blue);
+            margin: 20px 0;
+        }
+
+        .user-count {
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        /* Task Selector */
+        .selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            padding: 14px 24px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .chip.active {
+            background: var(--apple-blue);
+            color: white;
+            border-color: var(--apple-blue);
+        }
+
+        /* Metrics Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        @media (min-width: 900px) {
+            .grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 30px 20px;
+            border-radius: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .val-container {
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+            margin-bottom: 2px;
+        }
+
+        .val {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .val-unit {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .val-full-form {
+            font-size: 11px;
+            color: var(--apple-blue);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+        }
+
+        .label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 5px;
+            border-top: 1px solid #f2f2f7;
+            padding-top: 15px;
+            width: 100%;
+        }
+
+        /* Quellenangabe in Karten */
+        .card-source {
+            font-size: 10px;
+            color: var(--text-dim);
+            font-style: italic;
+            line-height: 1.2;
+        }
+
+        /* Footer Quellen */
+        .footer-sources {
+            margin-top: 40px;
+            font-size: 11px;
+            color: var(--text-dim);
+            text-align: left;
+            background: rgba(0, 0, 0, 0.03);
+            padding: 20px;
+            border-radius: 20px;
+        }
+
+        .footer-sources strong {
+            color: var(--text-main);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="energy-hero">
+            <div class="energy-value" id="main-val">3,0</div>
+            <div class="energy-unit-box">
+                <span class="energy-abbr" id="main-unit-abbr">kWh</span><br>
+                <span class="energy-full" id="main-unit-full">Kilowattstunden</span>
+            </div>
+        </div>
+
+        <div class="panel" id="slider-panel">
+            <div class="region-selector">
+                <div class="region-chip" onclick="setRegion(this, 1)">Einzelperson</div>
+                <div class="region-chip" onclick="setRegion(this, 3850000)">Berlin</div>
+                <div class="region-chip active" onclick="setRegion(this, 84000000)">Deutschland</div>
+                <div class="region-chip" onclick="setRegion(this, 746000000)">Europa</div>
+            </div>
+            <span class="user-count" id="userDisplay">84 Mio. Menschen</span>
+            <input type="range" id="userSlider" min="1" max="1000000000" step="1" value="84000000" oninput="update()">
+        </div>
+
+        <div class="selector">
+            <div class="chip active" onclick="setTask(this, 3, 'infer')">1.000 KI-Bilder</div>
+            <div class="chip" onclick="setTask(this, 12, 'infer')">60s KI-Video</div>
+            <div class="chip" onclick="setTask(this, 0.4, 'infer')">1h Social Media</div>
+            <div class="chip" onclick="setTask(this, 50000000, 'train')">Training (Gemini/GPT-4)</div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="val-container"><span class="val" id="wash">0</span><span class="val-unit"
+                        id="wash-u"></span></div>
+                <div class="val-full-form">Vorgänge</div>
+                <span class="label">Waschladungen</span>
+                <span class="card-source">Ref: EU-Label A+++ (~1kWh)</span>
+            </div>
+            <div class="card">
+                <div class="val-container"><span class="val" id="netflix">0</span><span class="val-unit"
+                        id="netflix-u"></span></div>
+                <div class="val-full-form">Stunden</div>
+                <span class="label">Netflix 4K</span>
+                <span class="card-source">Ref: Netflix Env. Report (~0.15kWh/h)</span>
+            </div>
+            <div class="card">
+                <div class="val-container"><span class="val" id="flight">0</span><span class="val-unit"
+                        id="flight-u"></span></div>
+                <div class="val-full-form">Sitzplätze</div>
+                <span class="label">Flug Berlin-München</span>
+                <span class="card-source">Ref: Atmosfair / myclimate (~210kWh)</span>
+            </div>
+            <div class="card">
+                <div class="val-container"><span class="val" id="home">0</span><span class="val-unit"
+                        id="home-u"></span></div>
+                <div class="val-full-form">Jahresverbräuche</div>
+                <span class="label">Haushalte (BER)</span>
+                <span class="card-source">Ref: VDEW / Stromspiegel (~3MWh/J)</span>
+            </div>
+        </div>
+
+        <div class="footer-sources">
+            <strong>Datenquellen für KI-Berechnungen:</strong><br>
+            • 1.000 Bilder: Schätzung basierend auf <em>Hugging Face (Luccioni et al. 2023)</em> für Stable
+            Diffusion.<br>
+            • Social Media: Durchschnittliche Last durch KI-Empfehlungsalgorithmen (Ref: <em>IEA World Energy Outlook
+                2024</em>).<br>
+            • KI-Training: Schätzwerte für GPT-4 / Gemini Ultra Training (~50 GWh) basierend auf <em>Stanford AI Index
+                2024 / Epoch AI</em>.
+        </div>
+    </div>
+
+    <script>
+        let currentKwhBase = 3;
+        let isTrainingMode = false;
+
+        function setRegion(el, val) {
+            document.querySelectorAll('.region-chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('userSlider').value = val;
+            update();
+        }
+
+        function setTask(el, kwh, mode) {
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+            currentKwhBase = kwh;
+            isTrainingMode = (mode === 'train');
+            document.getElementById('slider-panel').style.opacity = isTrainingMode ? "0.3" : "1";
+            document.getElementById('slider-panel').style.pointerEvents = isTrainingMode ? "none" : "all";
+            update();
+        }
+
+        function update() {
+            const users = isTrainingMode ? 1 : document.getElementById('userSlider').value;
+            document.getElementById('userDisplay').innerText = isTrainingMode ? "KI-Architektur Fokus" : formatPopulation(users);
+
+            const totalKwh = currentKwhBase * users;
+            renderEnergy(totalKwh);
+
+            setMetric('wash', totalKwh / 1.0);
+            setMetric('netflix', totalKwh / 0.15);
+            setMetric('flight', totalKwh / 210);
+            setMetric('home', totalKwh / 3000);
+        }
+
+        function setMetric(id, num) {
+            const valEl = document.getElementById(id);
+            const unitEl = document.getElementById(id + '-u');
+            if (num >= 1000000) { valEl.innerText = (num / 1000000).toLocaleString('de-DE', { maximumFractionDigits: 1 }); unitEl.innerText = "Mio."; }
+            else if (num >= 1000) { valEl.innerText = (num / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 }); unitEl.innerText = "Tsd."; }
+            else { valEl.innerText = num.toLocaleString('de-DE', { maximumFractionDigits: 1 }); unitEl.innerText = ""; }
+        }
+
+        function renderEnergy(n) {
+            let val, abbr, full;
+            if (n >= 1000000000) { val = (n / 1000000000).toFixed(2); abbr = "TWh"; full = "Terawattstunden"; }
+            else if (n >= 1000000) { val = (n / 1000000).toFixed(1); abbr = "GWh"; full = "Gigawattstunden"; }
+            else if (n >= 1000) { val = (n / 1000).toFixed(1); abbr = "MWh"; full = "Megawattstunden"; }
+            else { val = n.toLocaleString('de-DE'); abbr = "kWh"; full = "Kilowattstunden"; }
+            document.getElementById('main-val').innerText = val.toString().replace('.', ',');
+            document.getElementById('main-unit-abbr').innerText = abbr;
+            document.getElementById('main-unit-full').innerText = full;
+        }
+
+        function formatPopulation(n) {
+            if (n >= 1000000) return (n / 1000000).toLocaleString('de-DE') + " Mio. Menschen";
+            if (n >= 1000) return (n / 1000).toLocaleString('de-DE') + " Tsd. Menschen";
+            return n + " Person" + (n > 1 ? "en" : "");
+        }
+        update();
+    </script>
+</body>
+
+</html>
